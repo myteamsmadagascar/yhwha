@@ -1,109 +1,525 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<title>Reporting Appels – Stable (Stats & Export)</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Reporting Vicidial — Import (TXT/CSV) • Stats • Filtres • Export Excel (CSV)</title>
 <style>
-body{font-family:Arial;background:#f4f7ff;margin:0;padding:12px}
-h1{color:#0b57d0}
-.box{background:#fff;padding:12px;margin-bottom:12px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-button,input,select{padding:6px;font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{border:1px solid #ccc;padding:6px}
-th{background:#eef3ff;position:sticky;top:0}
-.stat{font-weight:bold;color:#0b57d0}
-.muted{color:#666;font-size:12px}
-.tableWrap{max-height:60vh;overflow:auto}
+  :root{
+    --bg:#f4f7ff; --card:#fff; --text:#0b1220; --muted:rgba(11,18,32,.62);
+    --stroke:rgba(15,23,42,.12); --shadow:0 18px 60px rgba(0,0,0,.08);
+    --blue:#0b57d0; --green:#16a34a; --orange:#f59e0b; --red:#ef4444;
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+    background:linear-gradient(180deg,#ffffff 0%, var(--bg) 42%, #ffffff 100%);
+  }
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--stroke);
+  }
+  .topbar{
+    max-width:1400px; margin:0 auto; padding:12px 14px;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px}
+  .logo{
+    width:48px; height:40px; border-radius:14px; background:#fff; border:1px solid var(--stroke);
+    display:grid; place-items:center; font-weight:950; color:var(--blue);
+    box-shadow:0 10px 25px rgba(11,87,208,.10);
+    user-select:none;
+  }
+  .title{line-height:1.1}
+  .title b{display:block; font-size:15px}
+  .title span{display:block; font-size:12px; color:var(--muted)}
+  .pill{
+    font-size:12px; font-weight:950;
+    padding:8px 10px; border-radius:999px;
+    background:rgba(11,87,208,.08);
+    border:1px solid rgba(11,87,208,.16);
+    color:#06337a; white-space:nowrap;
+  }
+  .wrap{max-width:1400px; margin:0 auto; padding:14px 14px 110px}
+  .card{
+    background:rgba(255,255,255,.96);
+    border:1px solid var(--stroke);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    padding:14px;
+    margin-bottom:12px;
+  }
+  .hidden{display:none !important}
+  .btn{
+    border:0; border-radius:14px; padding:10px 12px;
+    font-weight:950; cursor:pointer; transition:.12s ease;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    user-select:none; text-decoration:none;
+  }
+  .btn:active{transform:scale(.99)}
+  .btn.primary{background:linear-gradient(135deg,var(--blue),#2f7bff); color:#fff; box-shadow:0 14px 32px rgba(11,87,208,.18)}
+  .btn.ghost{background:#fff; border:1px solid var(--stroke); color:var(--text)}
+  .btn.green{background:linear-gradient(135deg,var(--green),#34d399); color:#03170a}
+  .btn.warn{background:linear-gradient(135deg,var(--orange),#ffd27a); color:#2a1800}
+  .btn.danger{background:linear-gradient(135deg,var(--red),#fb7185); color:#fff}
+  .btn.small{padding:9px 10px; border-radius:12px; font-size:13px}
+  .btn:disabled{opacity:.55; cursor:not-allowed}
+  .input, select, textarea{
+    width:100%; padding:12px 12px; border-radius:14px; border:1px solid var(--stroke);
+    background:#fff; outline:none; font-size:14px;
+    box-shadow:0 10px 22px rgba(0,0,0,.04);
+  }
+  label{font-size:12px; color:var(--muted); display:block; margin:10px 0 6px}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .three{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+  .four{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px}
+  @media (max-width:1100px){ .four{grid-template-columns:1fr 1fr} }
+  @media (max-width:760px){ .three,.two,.four{grid-template-columns:1fr} }
+  .divider{height:1px; background:rgba(15,23,42,.10); margin:12px 0}
+  .hint{font-size:12px; color:var(--muted)}
+  .muted{color:var(--muted)}
+  .tableWrap{
+    border:1px solid var(--stroke);
+    border-radius:14px;
+    overflow:auto;
+    max-height:60vh;
+    background:#fff;
+  }
+  table{width:100%; border-collapse:separate; border-spacing:0}
+  th,td{border-bottom:1px solid var(--stroke); padding:10px 8px; font-size:12px; vertical-align:top}
+  th{position:sticky; top:0; background:#f3f7ff; z-index:1; text-align:left; color:#0b1f4a}
+  tr:hover td{background:#fbfdff}
+  .statGrid{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px}
+  @media (max-width:1100px){ .statGrid{grid-template-columns:1fr 1fr} }
+  .statBox{
+    border:1px solid var(--stroke); border-radius:14px; padding:12px;
+    background:linear-gradient(180deg,#fff, rgba(11,87,208,.03));
+  }
+  .big{font-size:22px; font-weight:950; margin-top:6px}
+  .toast{
+    position:fixed; left:50%; bottom:16px; transform:translateX(-50%);
+    background:rgba(11,18,32,.92); border:1px solid rgba(255,255,255,.16);
+    color:#fff; padding:10px 12px; border-radius:14px;
+    font-size:13px; font-weight:950; z-index:999; display:none; max-width:92vw;
+  }
+  .miniList{font-size:12px}
+  .miniList div{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px dashed rgba(15,23,42,.12)}
+  .miniList div:last-child{border-bottom:0}
+  code.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; background:rgba(11,87,208,.08); border:1px solid rgba(11,87,208,.14); padding:2px 6px; border-radius:8px}
 </style>
 </head>
 
 <body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">📞</div>
+      <div class="title">
+        <b>Reporting Vicidial — Import & Statistiques</b>
+        <span>TXT/CSV/TSV • Mapping auto + manuel • Filtre agent • Plage de dates • Export Excel (CSV)</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span id="pillTotal" class="pill">0 ligne(s)</span>
+      <button id="btnExportFiltered" class="btn ghost small">📤 Export (filtre)</button>
+      <button id="btnResetAll" class="btn danger small">🧽 Reset</button>
+    </div>
+  </div>
+</header>
 
-<h1> Reporting Appels — Import FIXÉ</h1>
+<div class="wrap">
 
-<!-- IMPORT -->
-<div class="box">
-<b>1) Import Vicidial (TXT / CSV)</b><br><br>
-<input type="file" id="fileInput">
-<button id="btnImport"> VALIDER L’IMPORT</button>
-<div class="muted" id="msg"></div>
+  <!-- STATS TOP (bien visible) -->
+  <section class="card">
+    <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+      <div>
+        <b style="font-weight:950">📊 Statistiques (jeu filtré)</b>
+        <div class="hint">Les stats ci-dessous suivent exactement tes filtres (agent + plage de dates + statut).</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <label style="margin:0;min-width:220px">
+          <span class="hint">Codes RDV (séparés par virgule)</span>
+          <input id="rdvCodes" class="input" value="SALE,RDV,APPT,OK" />
+        </label>
+        <button id="btnApplyFiltersTop" class="btn primary small" style="height:42px;margin-top:18px">Appliquer</button>
+      </div>
+    </div>
+
+    <div class="statGrid" style="margin-top:10px">
+      <div class="statBox"><div class="muted">Appels (lignes)</div><div id="statCalls" class="big">0</div></div>
+      <div class="statBox"><div class="muted">RDV (codes)</div><div id="statRDV" class="big">0</div></div>
+      <div class="statBox"><div class="muted">Agents (distinct)</div><div id="statAgents" class="big">0</div></div>
+      <div class="statBox"><div class="muted">Durée totale (sec)</div><div id="statDur" class="big">0</div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <div>
+        <label>Pivot par agent (RDV / Total)</label>
+        <div id="pivotAgents" class="miniList"><div class="muted">Aucune donnée.</div></div>
+      </div>
+      <div>
+        <label>Pivot par statut</label>
+        <div id="pivotStatus" class="miniList"><div class="muted">Aucune donnée.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMPORT -->
+  <section class="card">
+    <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+      <div>
+        <b style="font-weight:950">1) Import Vicidial</b>
+        <div class="hint">Choisis un fichier <code class="k">.txt</code> / <code class="k">.csv</code> / <code class="k">.tsv</code>. Mapping auto + manuel, puis “Valider l’import”.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="fileInput" type="file" class="input" style="min-width:260px" accept=".txt,.csv,.tsv,text/plain,text/csv,application/vnd.ms-excel" />
+        <button id="btnValidateImport" class="btn green">✅ Valider l’import</button>
+      </div>
+    </div>
+
+    <div id="importMsg" class="hint" style="margin-top:10px"></div>
+
+    <div id="mappingBox" class="card hidden" style="margin-top:10px">
+      <b style="font-weight:950">Mapping (auto + manuel)</b>
+      <div class="hint">Vérifie le mapping. Tu peux changer chaque colonne manuellement.</div>
+
+      <div class="four" style="margin-top:10px">
+        <div><label>Date d’appel</label><select id="m_call_date" class="input"></select></div>
+        <div><label>Agent (user)</label><select id="m_user" class="input"></select></div>
+        <div><label>Statut</label><select id="m_status" class="input"></select></div>
+        <div><label>Téléphone</label><select id="m_phone" class="input"></select></div>
+      </div>
+
+      <div class="four">
+        <div><label>Prénom</label><select id="m_first" class="input"></select></div>
+        <div><label>Nom</label><select id="m_last" class="input"></select></div>
+        <div><label>Adresse</label><select id="m_addr" class="input"></select></div>
+        <div><label>City</label><select id="m_city" class="input"></select></div>
+      </div>
+
+      <div class="four">
+        <div><label>Code postal</label><select id="m_zip" class="input"></select></div>
+        <div><label>Durée appel (sec)</label><select id="m_dur" class="input"></select></div>
+        <div><label>Recording location</label><select id="m_rec" class="input"></select></div>
+        <div><label>Commentaire</label><select id="m_com" class="input"></select></div>
+      </div>
+
+      <div class="divider"></div>
+      <b style="font-weight:950">Aperçu (10 premières lignes)</b>
+      <div class="tableWrap" style="margin-top:10px;max-height:280px">
+        <table>
+          <thead><tr id="previewHead"></tr></thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <b style="font-weight:950">Historique imports</b>
+    <div id="importsList" class="hint" style="margin-top:8px">Aucun import.</div>
+  </section>
+
+  <!-- FILTERS -->
+  <section class="card">
+    <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+      <div>
+        <b style="font-weight:950">2) Filtres</b>
+        <div class="hint">Plage de dates (plusieurs jours), filtre agent, filtre statut, recherche.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnApplyFilters" class="btn primary small">Appliquer</button>
+        <button id="btnClearFilters" class="btn ghost small">Réinitialiser filtres</button>
+      </div>
+    </div>
+
+    <div class="four" style="margin-top:10px">
+      <div>
+        <label>Date début</label>
+        <input id="dateFrom" class="input" type="date">
+      </div>
+      <div>
+        <label>Date fin</label>
+        <input id="dateTo" class="input" type="date">
+      </div>
+      <div>
+        <label>Agent</label>
+        <select id="fAgent" class="input"><option value="">Tous</option></select>
+      </div>
+      <div>
+        <label>Statut</label>
+        <select id="fStatus" class="input"><option value="">Tous</option></select>
+      </div>
+    </div>
+
+    <div class="two">
+      <div>
+        <label>Recherche</label>
+        <input id="q" class="input" placeholder="Nom, prénom, adresse, city, téléphone, recording, commentaire..." />
+      </div>
+      <div>
+        <label>Affichage</label>
+        <select id="limit" class="input">
+          <option value="200" selected>200 lignes</option>
+          <option value="500">500 lignes</option>
+          <option value="1000">1000 lignes</option>
+          <option value="999999">Tout</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLE -->
+  <section class="card">
+    <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+      <div>
+        <b style="font-weight:950">3) Détails (jeu filtré)</b>
+        <div class="hint">Le tableau affiche toutes les colonnes importantes. Export (filtre) reprend les mêmes colonnes.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btnExportVisible" class="btn ghost small">📤 Export (table)</button>
+      </div>
+    </div>
+
+    <div class="tableWrap" style="margin-top:10px">
+      <table>
+        <thead>
+          <tr>
+            <th>Call date</th>
+            <th>Agent</th>
+            <th>Statut</th>
+            <th>Téléphone</th>
+            <th>Prénom</th>
+            <th>Nom</th>
+            <th>Adresse</th>
+            <th>City</th>
+            <th>Code postal</th>
+            <th>Durée (sec)</th>
+            <th>Recording location</th>
+            <th>Commentaire</th>
+            <th>Source fichier</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="13" class="muted">Aucune donnée.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
 </div>
 
-<!-- FILTRES -->
-<div class="box">
-<b>2) Filtres</b><br><br>
-Période :
-<select id="period">
-  <option value="all" selected>Toutes les données</option>
-  <option value="day">Jour</option>
-  <option value="week">Semaine</option>
-  <option value="month">Mois</option>
-</select>
-Date :
-<input type="date" id="refDate">
-Statut :
-<select id="fStatus"><option value="">Tous</option></select>
-Agent :
-<select id="fAgent"><option value="">Tous</option></select>
-<button onclick="refresh()">Appliquer</button>
-</div>
-
-<!-- STATS -->
-<div class="box">
-<b>Statistiques (jeu affiché)</b><br><br>
-Appels : <span class="stat" id="calls">0</span> |
-RDV : <span class="stat" id="rdv">0</span>
-</div>
-
-<!-- TABLE -->
-<div class="box">
-<b>Détails</b>
-<div class="tableWrap">
-<table>
-<thead>
-<tr>
-<th>Date</th>
-<th>Téléphone</th>
-<th>Statut</th>
-<th>Agent</th>
-</tr>
-</thead>
-<tbody id="tbody">
-<tr><td colspan="4">Aucune donnée</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-
-<!-- EXPORT -->
-<div class="box">
-<button onclick="exportCSV()"> Export Excel (CSV – jeu affiché)</button>
-</div>
+<div id="toast" class="toast"></div>
 
 <script>
-/* ===== STATE ===== */
-let FILE_TEXT=null;
-let DATA=[];
-let DEDUPE={};
-const RDV_CODES=["SALE","RDV","APPT","OK"];
+/* =========================
+   STATE
+========================= */
+let pending = null;   // { fileName, text, lines, sep, headers, rowsPreview }
+let DATA = [];        // unified rows
+let DEDUPE = {};      // global dedupe set
+let IMPORTS = [];     // import history
 
-/* ===== INIT ===== */
-document.getElementById("refDate").value = new Date().toISOString().slice(0,10);
+/* =========================
+   UTIL
+========================= */
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  const t=$("toast");
+  t.textContent=msg;
+  t.style.display="block";
+  clearTimeout(t._to);
+  t._to=setTimeout(()=>t.style.display="none", 2400);
+}
+function norm(v){
+  return (v==null ? "" : (""+v))
+    .replace(/\u00a0/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function esc(s){
+  s = (s==null? "" : ""+s);
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function detectSep(line){
+  if(line.includes("\t")) return "\t";
+  if(line.includes("|")) return "|";
+  if(line.includes(";")) return ";";
+  return ",";
+}
+function parseDateSafe(s){
+  s = norm(s);
+  if(!s) return null;
+  // Vicidial often: "YYYY-MM-DD HH:MM:SS"
+  const iso = s.includes("T") ? s : s.replace(" ", "T");
+  const d = new Date(iso);
+  if(!isNaN(d.getTime())) return d;
+  // fallback try YYYY/MM/DD
+  const s2 = s.replace(/\//g,"-").replace(" ", "T");
+  const d2 = new Date(s2);
+  if(!isNaN(d2.getTime())) return d2;
+  return null;
+}
+function dayKeyFromCallDate(call_date){
+  const d = parseDateSafe(call_date);
+  if(!d) return "";
+  const y=d.getFullYear();
+  const m=("0"+(d.getMonth()+1)).slice(-2);
+  const da=("0"+d.getDate()).slice(-2);
+  return `${y}-${m}-${da}`;
+}
+function csvText(rows, headers){
+  const S=";";
+  let out = headers.join(S) + "\n";
+  for(const r of rows){
+    out += headers.map(h=>{
+      let v = r[h]==null ? "" : ""+r[h];
+      v = v.replace(/"/g,'""');
+      return `"${v}"`;
+    }).join(S) + "\n";
+  }
+  return out;
+}
+function downloadText(filename, text){
+  const blob = new Blob([text], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 300);
+}
 
-/* ===== FILE LOAD ===== */
-document.getElementById("fileInput").onchange = e=>{
-  const f=e.target.files[0];
-  if(!f) return;
-  const r=new FileReader();
-  r.onload=()=>{
-    FILE_TEXT=r.result;
-    document.getElementById("msg").innerText="Fichier chargé. Cliquez sur VALIDER L’IMPORT.";
-  };
-  r.readAsText(f);
+/* =========================
+   DEFAULT DATES (range)
+========================= */
+(function initDates(){
+  const today = new Date();
+  const y=today.getFullYear();
+  const m=("0"+(today.getMonth()+1)).slice(-2);
+  const d=("0"+today.getDate()).slice(-2);
+  const iso = `${y}-${m}-${d}`;
+  $("dateFrom").value = iso;
+  $("dateTo").value = iso;
+})();
+
+/* =========================
+   AUTO-MAP
+========================= */
+const SYN = {
+  call_date: ["call_date","call date","calldate","date","calltime","call_time"],
+  user: ["user","agent","vicidial_user","username"],
+  status: ["status","statut","dispo","disposition"],
+  phone: ["phone_number_dialed","phone_number","phone","tel","telephone","téléphone","dialed_number","phone_number_called"],
+  first: ["first_name","firstname","prenom","prénom","first"],
+  last: ["last_name","lastname","nom","last"],
+  addr: ["address1","address","adresse","addr","street"],
+  city: ["city","ville","town"],
+  zip: ["postal_code","zipcode","zip","code_postal","code postal"],
+  dur: ["length_in_sec","length","duration","durée","duree","call_length","talk_sec","seconds"],
+  rec: ["recording_location","recording","recording_url","recordinglocation","recording location"],
+  com: ["comments","commentaire","comment","note","notes","remark","remarks"]
 };
+function bestIndex(headersLower, keys){
+  for(const k of keys){
+    const idx = headersLower.indexOf(k);
+    if(idx>=0) return idx;
+  }
+  // partial contains
+  for(const k of keys){
+    const idx = headersLower.findIndex(h=>h.includes(k));
+    if(idx>=0) return idx;
+  }
+  return -1;
+}
+function fillMapSelect(selId, headers){
+  const sel = $(selId);
+  sel.innerHTML = `<option value="-1">(Non présent)</option>` + headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join("");
+}
+function setSelIndex(selId, idx){
+  const sel = $(selId);
+  sel.value = String(idx);
+}
 
-/* ===== IMPORT ===== */
+/* =========================
+   FILE LOAD
+========================= */
+$("fileInput").addEventListener("change", async (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+
+  const text = await new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result);
+    r.onerror=()=>rej(new Error("read error"));
+    r.readAsText(f);
+  });
+
+  const rawLines = (text||"").split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if(!rawLines.length){
+    $("importMsg").textContent = "Fichier vide.";
+    $("mappingBox").classList.add("hidden");
+    pending=null;
+    return;
+  }
+
+  const sep = detectSep(rawLines[0]);
+  const headers = rawLines[0].split(sep).map(h=>norm(h));
+  const headersLower = headers.map(h=>h.toLowerCase());
+
+  // naive header detection (if first line has known labels)
+  const looksHeader = headersLower.some(h=>{
+    return Object.values(SYN).flat().some(k => h === k || h.includes(k));
+  });
+
+  const dataStart = looksHeader ? 1 : 0;
+
+  pending = {
+    fileName: f.name,
+    text,
+    lines: rawLines,
+    sep,
+    headers,
+    headersLower,
+    dataStart
+  };
+
+  $("importMsg").textContent = `Fichier chargé: ${f.name} • séparateur: ${sep === "\t" ? "TAB" : sep} • ${rawLines.length} ligne(s). Vérifie le mapping puis valide l’import.`;
+  $("mappingBox").classList.remove("hidden");
+
+  // fill dropdowns
+  const mapSelects = ["m_call_date","m_user","m_status","m_phone","m_first","m_last","m_addr","m_city","m_zip","m_dur","m_rec","m_com"];
+  mapSelects.forEach(id=>fillMapSelect(id, headers));
+
+  // auto-map best guess
+  setSelIndex("m_call_date", bestIndex(headersLower, SYN.call_date));
+  setSelIndex("m_user",      bestIndex(headersLower, SYN.user));
+  setSelIndex("m_status",    bestIndex(headersLower, SYN.status));
+  setSelIndex("m_phone",     bestIndex(headersLower, SYN.phone));
+  setSelIndex("m_first",     bestIndex(headersLower, SYN.first));
+  setSelIndex("m_last",      bestIndex(headersLower, SYN.last));
+  setSelIndex("m_addr",      bestIndex(headersLower, SYN.addr));
+  setSelIndex("m_city",      bestIndex(headersLower, SYN.city));
+  setSelIndex("m_zip",       bestIndex(headersLower, SYN.zip));
+  setSelIndex("m_dur",       bestIndex(headersLower, SYN.dur));
+  setSelIndex("m_rec",       bestIndex(headersLower, SYN.rec));
+  setSelIndex("m_com",       bestIndex(headersLower, SYN.com));
+
+  // preview
+  renderPreview();
+});
+
+function renderPreview(){
+  if(!pending) return;
+  const {lines, sep, headers, dataStart} = pending;
+
+  $("previewHead").innerHTML = headers.map(h=>`<th>${esc(h)}</th>`).join("");
+  const rows = [];
+  for(let i=dataStart; i<Math.min(lines.length, dataStart+10); i++){
+    const cols = lines[i].split(/* ===== IMPORT ===== */
 document.getElementById("btnImport").onclick=()=>{
   if(!FILE_TEXT){ alert("Choisissez un fichier d’abord"); return; }
   const lines=FILE_TEXT.split(/\r?\n/).filter(l=>l.trim());
@@ -217,3 +633,4 @@ function exportCSV(){
 
 </body>
 </html>
+
