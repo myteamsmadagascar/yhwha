@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Reporting Appels – Stable (Stats & Export)</title>
+<title>Reporting Appels â€“ Stable (Stats & Export)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body{font-family:Arial;background:#f4f7ff;margin:0;padding:12px}
@@ -20,22 +20,22 @@ th{background:#eef3ff;position:sticky;top:0}
 
 <body>
 
-<h1> Reporting Appels — Import FIXÉ</h1>
+<h1> Reporting Appels â€” Import FIXÃ‰</h1>
 
 <!-- IMPORT -->
 <div class="box">
 <b>1) Import Vicidial (TXT / CSV)</b><br><br>
 <input type="file" id="fileInput">
-<button id="btnImport"> VALIDER L’IMPORT</button>
+<button id="btnImport"> VALIDER Lâ€™IMPORT</button>
 <div class="muted" id="msg"></div>
 </div>
 
 <!-- FILTRES -->
 <div class="box">
 <b>2) Filtres</b><br><br>
-Période :
+PÃ©riode :
 <select id="period">
-  <option value="all" selected>Toutes les données</option>
+  <option value="all" selected>Toutes les donnÃ©es</option>
   <option value="day">Jour</option>
   <option value="week">Semaine</option>
   <option value="month">Mois</option>
@@ -51,26 +51,26 @@ Agent :
 
 <!-- STATS -->
 <div class="box">
-<b>Statistiques (jeu affiché)</b><br><br>
+<b>Statistiques (jeu affichÃ©)</b><br><br>
 Appels : <span class="stat" id="calls">0</span> |
 RDV : <span class="stat" id="rdv">0</span>
 </div>
 
 <!-- TABLE -->
 <div class="box">
-<b>Détails</b>
+<b>DÃ©tails</b>
 <div class="tableWrap">
 <table>
 <thead>
 <tr>
 <th>Date</th>
-<th>Téléphone</th>
+<th>TÃ©lÃ©phone</th>
 <th>Statut</th>
 <th>Agent</th>
 </tr>
 </thead>
 <tbody id="tbody">
-<tr><td colspan="4">Aucune donnée</td></tr>
+<tr><td colspan="4">Aucune donnÃ©e</td></tr>
 </tbody>
 </table>
 </div>
@@ -78,7 +78,7 @@ RDV : <span class="stat" id="rdv">0</span>
 
 <!-- EXPORT -->
 <div class="box">
-<button onclick="exportCSV()"> Export Excel (CSV – jeu affiché)</button>
+<button onclick="exportCSV()"> Export Excel (CSV â€“ jeu affichÃ©)</button>
 </div>
 
 <script>
@@ -98,14 +98,14 @@ document.getElementById("fileInput").onchange = e=>{
   const r=new FileReader();
   r.onload=()=>{
     FILE_TEXT=r.result;
-    document.getElementById("msg").innerText="Fichier chargé. Cliquez sur VALIDER L’IMPORT.";
+    document.getElementById("msg").innerText="Fichier chargÃ©. Cliquez sur VALIDER Lâ€™IMPORT.";
   };
   r.readAsText(f);
 };
 
 /* ===== IMPORT ===== */
 document.getElementById("btnImport").onclick=()=>{
-  if(!FILE_TEXT){ alert("Choisissez un fichier d’abord"); return; }
+  if(!FILE_TEXT){ alert("Choisissez un fichier dâ€™abord"); return; }
   const lines=FILE_TEXT.split(/\r?\n/).filter(l=>l.trim());
   const sep = detectSep(lines[0]);
   const headers = lines[0].split(sep);
@@ -130,7 +130,7 @@ document.getElementById("btnImport").onclick=()=>{
     added++;
   }
   FILE_TEXT=null;
-  document.getElementById("msg").innerText="Import validé : "+added+" lignes ajoutées";
+  document.getElementById("msg").innerText="Import validÃ© : "+added+" lignes ajoutÃ©es";
   buildFilters();
   refresh();
 };
@@ -192,10 +192,10 @@ function refresh(){
 
   document.getElementById("calls").innerText=calls;
   document.getElementById("rdv").innerText=rdv;
-  document.getElementById("tbody").innerHTML=html||"<tr><td colspan='4'>Aucune donnée</td></tr>";
+  document.getElementById("tbody").innerHTML=html||"<tr><td colspan='4'>Aucune donnÃ©e</td></tr>";
 }
 
-/* ===== EXPORT CSV (JEU AFFICHÉ) ===== */
+/* ===== EXPORT CSV (JEU AFFICHÃ‰) ===== */
 function exportCSV(){
   const rows=[["date","phone","status","user"]];
   const trs=document.querySelectorAll("#tbody tr");
@@ -205,7 +205,7 @@ function exportCSV(){
       rows.push([tds[0].innerText,tds[1].innerText,tds[2].innerText,tds[3].innerText]);
     }
   });
-  if(rows.length<=1){ alert("Aucune donnée à exporter"); return; }
+  if(rows.length<=1){ alert("Aucune donnÃ©e Ã  exporter"); return; }
   let csv=rows.map(r=>r.map(v=>`"${v.replace(/"/g,'""')}"`).join(";")).join("\n");
   const blob=new Blob([csv],{type:"text/csv"});
   const a=document.createElement("a");
