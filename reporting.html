@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Reporting Appels – Stable (Stats & Export)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f4f7ff;margin:0;padding:12px}
+h1{color:#0b57d0}
+.box{background:#fff;padding:12px;margin-bottom:12px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+button,input,select{padding:6px;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid #ccc;padding:6px}
+th{background:#eef3ff;position:sticky;top:0}
+.stat{font-weight:bold;color:#0b57d0}
+.muted{color:#666;font-size:12px}
+.tableWrap{max-height:60vh;overflow:auto}
+</style>
+</head>
+
+<body>
+
+<h1> Reporting Appels — Import FIXÉ</h1>
+
+<!-- IMPORT -->
+<div class="box">
+<b>1) Import Vicidial (TXT / CSV)</b><br><br>
+<input type="file" id="fileInput">
+<button id="btnImport"> VALIDER L’IMPORT</button>
+<div class="muted" id="msg"></div>
+</div>
+
+<!-- FILTRES -->
+<div class="box">
+<b>2) Filtres</b><br><br>
+Période :
+<select id="period">
+  <option value="all" selected>Toutes les données</option>
+  <option value="day">Jour</option>
+  <option value="week">Semaine</option>
+  <option value="month">Mois</option>
+</select>
+Date :
+<input type="date" id="refDate">
+Statut :
+<select id="fStatus"><option value="">Tous</option></select>
+Agent :
+<select id="fAgent"><option value="">Tous</option></select>
+<button onclick="refresh()">Appliquer</button>
+</div>
+
+<!-- STATS -->
+<div class="box">
+<b>Statistiques (jeu affiché)</b><br><br>
+Appels : <span class="stat" id="calls">0</span> |
+RDV : <span class="stat" id="rdv">0</span>
+</div>
+
+<!-- TABLE -->
+<div class="box">
+<b>Détails</b>
+<div class="tableWrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Téléphone</th>
+<th>Statut</th>
+<th>Agent</th>
+</tr>
+</thead>
+<tbody id="tbody">
+<tr><td colspan="4">Aucune donnée</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- EXPORT -->
+<div class="box">
+<button onclick="exportCSV()"> Export Excel (CSV – jeu affiché)</button>
+</div>
+
+<script>
+/* ===== STATE ===== */
+let FILE_TEXT=null;
+let DATA=[];
+let DEDUPE={};
+const RDV_CODES=["SALE","RDV","APPT","OK"];
+
+/* ===== INIT ===== */
+document.getElementById("refDate").value = new Date().toISOString().slice(0,10);
+
+/* ===== FILE LOAD ===== */
+document.getElementById("fileInput").onchange = e=>{
+  const f=e.target.files[0];
+  if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    FILE_TEXT=r.result;
+    document.getElementById("msg").innerText="Fichier chargé. Cliquez sur VALIDER L’IMPORT.";
+  };
+  r.readAsText(f);
+};
+
+/* ===== IMPORT ===== */
+document.getElementById("btnImport").onclick=()=>{
+  if(!FILE_TEXT){ alert("Choisissez un fichier d’abord"); return; }
+  const lines=FILE_TEXT.split(/\r?\n/).filter(l=>l.trim());
+  const sep = detectSep(lines[0]);
+  const headers = lines[0].split(sep);
+  const idx = n => headers.indexOf(n);
+
+  const iDate=idx("call_date");
+  const iPhone=idx("phone_number_dialed");
+  const iStatus=idx("status");
+  const iUser=idx("user");
+
+  let added=0;
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(sep);
+    const date=c[iDate]||"";
+    const phone=c[iPhone]||"";
+    const status=c[iStatus]||"";
+    const user=c[iUser]||"";
+    const key=date+phone+user+status;
+    if(DEDUPE[key]) continue;
+    DEDUPE[key]=1;
+    DATA.push({date,phone,status,user});
+    added++;
+  }
+  FILE_TEXT=null;
+  document.getElementById("msg").innerText="Import validé : "+added+" lignes ajoutées";
+  buildFilters();
+  refresh();
+};
+
+function detectSep(l){
+  if(l.includes("\t")) return "\t";
+  if(l.includes("|")) return "|";
+  if(l.includes(";")) return ";";
+  return ",";
+}
+
+/* ===== FILTERS BUILD ===== */
+function buildFilters(){
+  const sSet={}, aSet={};
+  DATA.forEach(r=>{ sSet[r.status]=1; aSet[r.user]=1; });
+  fillSel("fStatus", sSet);
+  fillSel("fAgent", aSet);
+}
+function fillSel(id, obj){
+  const sel=document.getElementById(id);
+  sel.innerHTML="<option value=''>Tous</option>";
+  Object.keys(obj).sort().forEach(v=>{
+    sel.innerHTML+=`<option value="${v}">${v}</option>`;
+  });
+}
+
+/* ===== REFRESH (STATS + TABLE) ===== */
+function refresh(){
+  const period=document.getElementById("period").value;
+  const ref=new Date(document.getElementById("refDate").value+"T00:00:00");
+  const fStatus=document.getElementById("fStatus").value;
+  const fAgent=document.getElementById("fAgent").value;
+
+  let start=null, end=null;
+  if(period!=="all"){
+    start=new Date(ref); end=new Date(ref);
+    if(period==="day"){ end.setDate(end.getDate()+1); }
+    if(period==="week"){
+      start.setDate(start.getDate()-((start.getDay()+6)%7));
+      end=new Date(start); end.setDate(end.getDate()+7);
+    }
+    if(period==="month"){
+      start=new Date(ref.getFullYear(),ref.getMonth(),1);
+      end=new Date(ref.getFullYear(),ref.getMonth()+1,1);
+    }
+  }
+
+  let calls=0, rdv=0, html="";
+  DATA.forEach(r=>{
+    const d=new Date(r.date.replace(" ","T"));
+    if(period!=="all" && !(d>=start && d<end)) return;
+    if(fStatus && r.status!==fStatus) return;
+    if(fAgent && r.user!==fAgent) return;
+
+    calls++;
+    if(RDV_CODES.includes(r.status)) rdv++;
+    html+=`<tr><td>${r.date}</td><td>${r.phone}</td><td>${r.status}</td><td>${r.user}</td></tr>`;
+  });
+
+  document.getElementById("calls").innerText=calls;
+  document.getElementById("rdv").innerText=rdv;
+  document.getElementById("tbody").innerHTML=html||"<tr><td colspan='4'>Aucune donnée</td></tr>";
+}
+
+/* ===== EXPORT CSV (JEU AFFICHÉ) ===== */
+function exportCSV(){
+  const rows=[["date","phone","status","user"]];
+  const trs=document.querySelectorAll("#tbody tr");
+  trs.forEach(tr=>{
+    const tds=tr.querySelectorAll("td");
+    if(tds.length===4){
+      rows.push([tds[0].innerText,tds[1].innerText,tds[2].innerText,tds[3].innerText]);
+    }
+  });
+  if(rows.length<=1){ alert("Aucune donnée à exporter"); return; }
+  let csv=rows.map(r=>r.map(v=>`"${v.replace(/"/g,'""')}"`).join(";")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="reporting_export.csv";
+  a.click();
+}
+</script>
+
+</body>
+</html>

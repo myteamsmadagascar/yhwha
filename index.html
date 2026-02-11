@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b57d0">
+<title>CRM — RDV • Base à appeler • Stats • Export Excel</title>
+
+<style>
+:root{
+  --bg:#f6f9ff; --card:#fff; --text:#0b1220; --muted:rgba(11,18,32,.62);
+  --stroke:rgba(15,23,42,.12); --shadow:0 18px 60px rgba(0,0,0,.08);
+  --blue:#0b57d0; --green:#16a34a; --red:#ef4444; --orange:#f59e0b;
+  --r:18px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+  background:linear-gradient(180deg,#ffffff 0%, var(--bg) 42%, #ffffff 100%);
+  min-height:100vh;
+}
+header{
+  position:sticky; top:0; z-index:50;
+  background:rgba(255,255,255,.94); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--stroke);
+}
+.topbar{
+  max-width:1200px; margin:0 auto; padding:12px 14px;
+  display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+}
+.brand{display:flex; gap:10px; align-items:center}
+.logo{
+  width:48px; height:40px; border-radius:14px; background:#fff; border:1px solid var(--stroke);
+  display:grid; place-items:center; font-weight:950; color:var(--blue);
+  box-shadow:0 10px 25px rgba(11,87,208,.10);
+  user-select:none;
+}
+.title{line-height:1.12}
+.title b{display:block; font-size:15px}
+.title span{display:block; font-size:12px; color:var(--muted)}
+.actions{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.pill{
+  font-size:12px; font-weight:950;
+  padding:8px 10px; border-radius:999px;
+  background:rgba(11,87,208,.08);
+  border:1px solid rgba(11,87,208,.16);
+  color:#06337a; white-space:nowrap;
+}
+.wrap{max-width:1200px; margin:0 auto; padding:14px 14px 120px}
+.card{
+  background:rgba(255,255,255,.96);
+  border:1px solid var(--stroke);
+  border-radius:var(--r);
+  box-shadow:var(--shadow);
+  padding:14px;
+  margin-bottom:12px;
+}
+.hidden{display:none !important}
+.btn{
+  border:0; border-radius:14px; padding:10px 12px;
+  font-weight:950; cursor:pointer; transition:.12s ease;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  user-select:none; text-decoration:none;
+}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:linear-gradient(135deg,var(--blue),#2f7bff); color:#fff; box-shadow:0 14px 32px rgba(11,87,208,.18)}
+.btn.ghost{background:#fff; border:1px solid var(--stroke); color:var(--text)}
+.btn.green{background:linear-gradient(135deg,var(--green),#34d399); color:#03170a}
+.btn.danger{background:linear-gradient(135deg,var(--red),#fb7185); color:#fff}
+.btn.warn{background:linear-gradient(135deg,var(--orange),#ffd27a); color:#2a1800}
+.btn.small{padding:9px 10px; border-radius:12px; font-size:13px}
+.btn:disabled{opacity:.55; cursor:not-allowed}
+.input, select, textarea{
+  width:100%; padding:12px 12px; border-radius:14px; border:1px solid var(--stroke);
+  background:#fff; outline:none; font-size:14px;
+  box-shadow:0 10px 22px rgba(0,0,0,.04);
+}
+label{font-size:12px; color:var(--muted); display:block; margin:10px 0 6px}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.three{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+.four{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px}
+@media (max-width:980px){ .three,.four{grid-template-columns:1fr} }
+@media (max-width:560px){ .two{grid-template-columns:1fr} }
+.divider{height:1px; background:rgba(15,23,42,.10); margin:12px 0}
+.hint{font-size:12px; color:var(--muted)}
+.muted{color:var(--muted)}
+.tableWrap{
+  border:1px solid var(--stroke); border-radius:14px; overflow:auto; max-height:52vh;
+  background:#fff;
+}
+table{width:100%; border-collapse:separate; border-spacing:0}
+th,td{border-bottom:1px solid var(--stroke); padding:10px 8px; font-size:12px; vertical-align:top}
+th{position:sticky; top:0; background:#f3f7ff; z-index:1; text-align:left; color:#0b1f4a}
+tr:hover td{background:#fbfdff}
+.tag{
+  display:inline-block; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:950;
+  border:1px solid var(--stroke); background:#fff;
+}
+.tag.rdv{border-color:rgba(22,163,74,.25); background:rgba(22,163,74,.10); color:#0b3d1a}
+.tag.recall{border-color:rgba(245,158,11,.30); background:rgba(245,158,11,.12); color:#2a1800}
+.tag.base{border-color:rgba(11,87,208,.22); background:rgba(11,87,208,.08); color:#06337a}
+.toast{
+  position:fixed; left:50%; bottom:16px; transform:translateX(-50%);
+  background:rgba(11,18,32,.92); border:1px solid rgba(255,255,255,.16);
+  color:#fff; padding:10px 12px; border-radius:14px;
+  font-size:13px; font-weight:950; z-index:999; display:none; max-width:92vw;
+}
+.statGrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+@media (max-width:980px){ .statGrid{grid-template-columns:1fr 1fr} }
+.statBox{border:1px solid var(--stroke);border-radius:14px;padding:12px;background:linear-gradient(180deg,#fff,rgba(11,87,208,.03))}
+.big{font-size:22px;font-weight:950;margin-top:6px}
+.smallList{font-size:12px}
+.smallList div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed rgba(15,23,42,.10)}
+.smallList div:last-child{border-bottom:0}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">MT</div>
+      <div class="title">
+        <b>CRM — RDV & Base à appeler</b>
+        <span>Connexion • Import TXT/CSV • Dédup • Stats • Export Excel (CSV)</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <span id="pillUser" class="pill">Non connecté</span>
+      <span id="pillCounts" class="pill">RDV: 0 • Base: 0</span>
+      <button id="btnLoginTop" class="btn ghost small"> Connexion</button>
+      <button id="btnLogoutTop" class="btn danger small hidden"> Déconnexion</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="loginCard" class="card">
+    <b style="font-weight:950">Connexion</b>
+    <div class="hint" style="margin-top:6px">
+      Admin uniquement : mot de passe <b>admin2026</b>
+    </div>
+
+    <div class="two" style="margin-top:10px">
+      <div>
+        <label>Rôle</label>
+        <select id="role" class="input">
+          <option>TA1</option>
+          <option>TA2</option>
+          <option>TA3</option>
+          <option>TA4</option>
+          <option>TA5</option>
+          <option>Superviseur</option>
+          <option>Client</option>
+          <option value="Admin">Admin</option>
+          <option value="Custom">Nom libre…</option>
+        </select>
+      </div>
+      <div>
+        <label>Nom affiché</label>
+        <input id="displayName" class="input" placeholder="Ex: Naomi / Agent 1 ..." autocomplete="off">
+      </div>
+    </div>
+
+    <div id="customRoleBox" class="hidden">
+      <label>Nom du rôle (libre)</label>
+      <input id="customRole" class="input" placeholder="Ex: Coach / Quality ..." autocomplete="off">
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <label>Mot de passe Admin</label>
+      <input id="adminPass" type="password" class="input" placeholder="mdp" autocomplete="off">
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button id="btnLogin" class="btn primary" style="flex:1">Connexion</button>
+      <button id="btnLogout" class="btn danger hidden" style="flex:1">Déconnexion</button>
+    </div>
+
+    <div id="loginMsg" class="hint" style="margin-top:10px"></div>
+  </section>
+
+  <!-- APP -->
+  <section id="appCard" class="hidden">
+
+    <!-- STATS -->
+    <section class="card">
+      <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+        <div>
+          <b style="font-weight:950"> Aperçu statistiques</b>
+          <div class="hint">Jour / Semaine / Mois / Agent (basé sur dernières modifications RDV).</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost small" id="btnExportStats"> Export Stats (CSV)</button>
+          <button class="btn warn small" id="btnRecalc"> Recalculer</button>
+        </div>
+      </div>
+
+      <div class="statGrid" style="margin-top:10px">
+        <div class="statBox">
+          <div class="muted">RDV (calcul)</div>
+          <div id="statRDV" class="big">0</div>
+        </div>
+        <div class="statBox">
+          <div class="muted">À rappeler (calcul)</div>
+          <div id="statRecall" class="big">0</div>
+        </div>
+        <div class="statBox">
+          <div class="muted">Contacts base</div>
+          <div id="statBase" class="big">0</div>
+        </div>
+        <div class="statBox">
+          <div class="muted">Appels (manuel)</div>
+          <input id="manualCalls" class="input" type="number" min="0" value="0">
+          <div class="hint">Vous pouvez modifier ce chiffre.</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="three">
+        <div>
+          <label>Par agent</label>
+          <div id="byAgent" class="smallList"></div>
+        </div>
+        <div>
+          <label>Par jour</label>
+          <div id="byDay" class="smallList"></div>
+        </div>
+        <div>
+          <label>Par semaine</label>
+          <div id="byWeek" class="smallList"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="two">
+        <div>
+          <label>Par mois</label>
+          <div id="byMonth" class="smallList"></div>
+        </div>
+        <div>
+        <a href="reporting.html" class="btn ghost small">
+   Reporting
+</a>
+          <label>Export / actions</label>
+          <button class="btn ghost small" id="btnExportRDV"> Export RDV (CSV)</button>
+          <button class="btn ghost small" id="btnExportBase" style="margin-top:8px"> Export Base (CSV)</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RDV FORM -->
+    <section class="card">
+      <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+        <div>
+          <b style="font-weight:950"> RDV & Suivi</b>
+          <div class="hint">Modifier : tous • Supprimer RDV : <b>Admin seul</b> • Trace dernière modification.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn warn small" id="btnRingTest"> Test sonnerie</button>
+          <button class="btn danger small" id="btnClearAllRDV"> Vider RDV (Admin)</button>
+        </div>
+      </div>
+
+      <input id="rdv_id" type="hidden">
+
+      <div class="three" style="margin-top:10px">
+        <div>
+          <label>Agent</label>
+          <input id="rdv_agent" class="input" placeholder="Ex: TA1 / TA2 / Nom agent">
+        </div>
+        <div>
+          <label>Nom</label>
+          <input id="rdv_nom" class="input" placeholder="Nom">
+        </div>
+        <div>
+          <label>Prénom</label>
+          <input id="rdv_prenom" class="input" placeholder="Prénom">
+        </div>
+      </div>
+
+      <div class="three">
+        <div>
+          <label>Téléphone</label>
+          <input id="rdv_tel" class="input" inputmode="tel" placeholder="Téléphone">
+        </div>
+        <div>
+          <label>Mobile</label>
+          <input id="rdv_mobile" class="input" inputmode="tel" placeholder="Mobile">
+        </div>
+        <div>
+          <label>Adresse</label>
+          <input id="rdv_adresse" class="input" placeholder="Adresse">
+        </div>
+      </div>
+
+      <div class="three">
+        <div>
+          <label>Statut</label>
+          <select id="rdv_statut" class="input">
+            <option>À rappeler</option>
+            <option>RDV</option>
+            <option>Refus</option>
+            <option>Injoignable</option>
+            <option>Traité</option>
+          </select>
+        </div>
+        <div>
+          <label>Date/heure (RDV ou rappel)</label>
+          <input id="rdv_datetime" class="input" type="datetime-local">
+        </div>
+        <div>
+          <label>Important</label>
+          <select id="rdv_important" class="input">
+            <option value="yes"> Important</option>
+            <option value="no">Normal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two">
+        <div>
+          <label>Code donné</label>
+          <input id="rdv_code" class="input" placeholder="Code / Offre / Référence">
+        </div>
+        <div>
+          <label>Commentaire</label>
+          <input id="rdv_comment" class="input" placeholder="Commentaire">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button id="btnSaveRDV" class="btn primary" style="flex:1"> Enregistrer (ajout/modif)</button>
+        <button id="btnClearRDV" class="btn ghost" style="flex:1">Effacer formulaire</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="four">
+        <div>
+          <label>Filtre statut</label>
+          <select id="filter_status" class="input">
+            <option value="">Tous</option>
+            <option>À rappeler</option>
+            <option>RDV</option>
+            <option>Refus</option>
+            <option>Injoignable</option>
+            <option>Traité</option>
+          </select>
+        </div>
+        <div>
+          <label>Filtre agent</label>
+          <select id="filter_agent" class="input"></select>
+        </div>
+        <div>
+          <label>Filtre jour</label>
+          <input id="filter_day" class="input" type="date">
+        </div>
+        <div>
+          <label>Recherche</label>
+          <input id="filter_q" class="input" placeholder="Nom / Tel / Code...">
+        </div>
+      </div>
+
+      <div class="tableWrap" style="margin-top:10px">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Statut</th>
+              <th>Date</th>
+              <th>Agent</th>
+              <th>Nom</th>
+              <th>Téléphone</th>
+              <th>Mobile</th>
+              <th>Code</th>
+              <th>Commentaire</th>
+              <th>Dernière modif</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rdvTbody">
+            <tr><td colspan="11" class="muted">Aucun RDV.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BASE -->
+    <section class="card">
+      <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
+        <div>
+          <b style="font-weight:950"> Base à appeler</b>
+          <div class="hint">Import TXT/CSV/TSV + dédoublonnage téléphone/mobile.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn warn small" id="btnDedupBase"> Dédupliquer</button>
+          <button class="btn danger small" id="btnWipeBase"> Vider Base</button>
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:10px">
+        <div>
+          <label>Importer fichier (TXT/CSV/TSV)</label>
+          <input id="baseFile" type="file" class="input" accept=".txt,.csv,.tsv,text/plain,text/csv,application/vnd.ms-excel">
+        </div>
+        <div>
+          <label>Valider import</label>
+          <button id="btnImportBase" class="btn green" style="width:100%"> Importer maintenant</button>
+          <div id="baseMsg" class="hint" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <b style="font-weight:950">Ajouter un contact manuellement</b>
+
+      <div class="three" style="margin-top:10px">
+        <div><label>Nom</label><input id="b_nom" class="input"></div>
+        <div><label>Prénom</label><input id="b_prenom" class="input"></div>
+        <div><label>Adresse</label><input id="b_adresse" class="input"></div>
+      </div>
+      <div class="three">
+        <div><label>Téléphone</label><input id="b_tel" class="input" inputmode="tel"></div>
+        <div><label>Mobile</label><input id="b_mobile" class="input" inputmode="tel"></div>
+        <div><label>Commentaire</label><input id="b_comment" class="input"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <button id="btnAddBaseOne" class="btn primary" style="flex:1"> Ajouter</button>
+        <button id="btnClearBaseOne" class="btn ghost" style="flex:1">Effacer</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="two">
+        <div>
+          <label>Recherche</label>
+          <input id="baseSearch" class="input" placeholder="Nom / Tel / Adresse...">
+        </div>
+        <div>
+          <label>Affichage</label>
+          <select id="baseLimit" class="input">
+            <option value="200" selected>200 lignes</option>
+            <option value="500">500 lignes</option>
+            <option value="1000">1000 lignes</option>
+            <option value="999999">Tout</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tableWrap" style="margin-top:10px">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Nom</th>
+              <th>Adresse</th>
+              <th>Téléphone</th>
+              <th>Mobile</th>
+              <th>Commentaire</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="baseTbody">
+            <tr><td colspan="7" class="muted">Aucun contact.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================
+   CONFIG
+========================= */
+const ADMIN_PASSWORD = "admin2026";
+
+/* =========================
+   STORAGE KEYS
+========================= */
+const K_USER = "crm_user_v3";
+const K_RDV  = "crm_rdvs_v3";
+const K_BASE = "crm_base_v3";
+const K_MANUAL = "crm_manual_v3";
+
+/* =========================
+   STATE
+========================= */
+let user = load(K_USER, null);
+let rdvs = load(K_RDV, []);
+let base = load(K_BASE, []);
+let manual = load(K_MANUAL, {calls:0});
+
+/* =========================
+   HELPERS
+========================= */
+function $(id){ return document.getElementById(id); }
+function save(key,val){ localStorage.setItem(key, JSON.stringify(val)); }
+function load(key, fallback){
+  try{ const v=localStorage.getItem(key); return v?JSON.parse(v):fallback; }
+  catch(e){ return fallback; }
+}
+function norm(v){
+  return (v==null ? "" : (""+v))
+    .replace(/\u00a0/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function esc(s){
+  s = (s==null? "" : ""+s);
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function toast(msg){
+  const t=$("toast");
+  t.textContent=msg;
+  t.style.display="block";
+  clearTimeout(t._to);
+  t._to=setTimeout(()=>t.style.display="none", 2400);
+}
+function nowIso(){ return new Date().toISOString(); }
+function fmtLocal(iso){
+  const d=new Date(iso);
+  return isNaN(d.getTime()) ? "" : d.toLocaleString();
+}
+function phoneKey(tel,mob){
+  const a=norm(tel).replace(/\s+/g,"");
+  const b=norm(mob).replace(/\s+/g,"");
+  return (a || b || "").toLowerCase();
+}
+function detectSep(line){
+  if(line.includes("\t")) return "\t";
+  if(line.includes("|")) return "|";
+  if(line.includes(";")) return ";";
+  return ",";
+}
+function readFile(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result);
+    r.onerror=()=>rej(new Error("read error"));
+    r.readAsText(file);
+  });
+}
+function dlText(filename, text){
+  const blob = new Blob([text], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href=url; a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 300);
+}
+function toCsv(rows, headers){
+  const S=";";
+  let out = headers.join(S) + "\n";
+  for(const r of rows){
+    out += headers.map(h=>{
+      let v = r[h]==null ? "" : ""+r[h];
+      v = v.replace(/"/g,'""');
+      return `"${v}"`;
+    }).join(S) + "\n";
+  }
+  return out;
+}
+function dayKey(iso){
+  const d=new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  const y=d.getFullYear();
+  const m=("0"+(d.getMonth()+1)).slice(-2);
+  const da=("0"+d.getDate()).slice(-2);
+  return `${y}-${m}-${da}`;
+}
+function monthKey(iso){
+  const d=new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  const y=d.getFullYear();
+  const m=("0"+(d.getMonth()+1)).slice(-2);
+  return `${y}-${m}`;
+}
+function weekKey(iso){
+  const d=new Date(iso);
+  if(isNaN(d.getTime())) return "";
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dayNum = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  const weekNo = Math.ceil((((date - yearStart) / 86400000) + 1)/7);
+  return `${date.getUTCFullYear()}-W${("0"+weekNo).slice(-2)}`;
+}
+function beep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type="sine"; o.frequency.value=880;
+    o.connect(g); g.connect(ctx.destination);
+    g.gain.value=0.08;
+    o.start();
+    setTimeout(()=>{ o.stop(); ctx.close(); }, 320);
+  }catch(e){
+    alert(" Rappel !");
+  }
+}
+
+/* =========================
+   LOGIN
+========================= */
+$("role").addEventListener("change", ()=>{
+  const v=$("role").value;
+  $("adminBox").classList.toggle("hidden", v!=="Admin");
+  $("customRoleBox").classList.toggle("hidden", v!=="Custom");
+});
+
+$("btnLoginTop").addEventListener("click", ()=>{
+  $("loginCard").scrollIntoView({behavior:"smooth", block:"start"});
+});
+$("btnLogoutTop").addEventListener("click", logout);
+$("btnLogout").addEventListener("click", logout);
+
+$("btnLogin").addEventListener("click", ()=>{
+  const role = $("role").value;
+  const name = norm($("displayName").value);
+  const customRole = norm($("customRole").value);
+  const pass = $("adminPass").value || "";
+
+  let finalRole = (role==="Custom") ? (customRole || "Rôle") : role;
+
+  if(name.length < 2){
+    $("loginMsg").textContent = "Nom requis (min 2 caractères).";
+    return;
+  }
+  if(finalRole==="Admin"){
+    if(pass !== ADMIN_PASSWORD){
+      $("loginMsg").textContent = "Mot de passe Admin incorrect.";
+      return;
+    }
+  }
+
+  user = {role: finalRole, name, isAdmin: finalRole==="Admin"};
+  save(K_USER, user);
+
+  $("adminPass").value="";
+  $("loginMsg").textContent="";
+  applySession();
+  toast("Connecté.");
+});
+
+function logout(){
+  user=null;
+  localStorage.removeItem(K_USER);
+  applySession();
+  toast("Déconnecté.");
+}
+
+function applySession(){
+  const ok = !!user;
+
+  $("loginCard").classList.toggle("hidden", ok);
+  $("appCard").classList.toggle("hidden", !ok);
+
+  $("btnLogoutTop").classList.toggle("hidden", !ok);
+  $("btnLoginTop").classList.toggle("hidden", ok);
+
+  $("btnLogout").classList.toggle("hidden", !ok);
+  $("btnLogin").classList.toggle("hidden", ok);
+
+  $("pillUser").textContent = ok ? `${user.role} • ${user.name}` : "Non connecté";
+
+  if(ok){
+    $("rdv_agent").value = user.role;
+    $("manualCalls").value = Number(manual.calls||0);
+    refreshAgentFilter();
+    renderRDV();
+    renderBase();
+    recalcStats();
+    updatePills();
+  }
+}
+
+/* =========================
+   PILL COUNTS
+========================= */
+function updatePills(){
+  $("pillCounts").textContent = `RDV: ${rdvs.length} • Base: ${base.length}`;
+}
+
+/* =========================
+   EXPORT BUTTONS
+========================= */
+$("btnExportRDV").addEventListener("click", ()=>{
+  if(!rdvs.length) return toast("Aucun RDV.");
+  const headers=["agent","nom","prenom","tel","mobile","adresse","statut","datetime","important","code","comment","updatedBy","updatedAt","createdAt"];
+  dlText("rdv_export.csv", toCsv(rdvs, headers));
+  toast("Export RDV OK.");
+});
+$("btnExportBase").addEventListener("click", ()=>{
+  if(!base.length) return toast("Aucune base.");
+  const headers=["nom","prenom","adresse","tel","mobile","comment","createdAt"];
+  dlText("base_a_appeler.csv", toCsv(base, headers));
+  toast("Export Base OK.");
+});
+$("btnExportStats").addEventListener("click", exportStats);
+$("btnRecalc").addEventListener("click", recalcStats);
+
+/* =========================
+   RDV
+========================= */
+$("btnRingTest").addEventListener("click", beep);
+$("btnSaveRDV").addEventListener("click", saveRDV);
+$("btnClearRDV").addEventListener("click", clearRDVForm);
+$("btnClearAllRDV").addEventListener("click", clearAllRDV);
+
+$("filter_status").addEventListener("change", renderRDV);
+$("filter_agent").addEventListener("change", renderRDV);
+$("filter_day").addEventListener("change", renderRDV);
+$("filter_q").addEventListener("input", renderRDV);
+
+function clearRDVForm(){
+  $("rdv_id").value="";
+  $("rdv_agent").value = user ? user.role : "";
+  $("rdv_nom").value="";
+  $("rdv_prenom").value="";
+  $("rdv_tel").value="";
+  $("rdv_mobile").value="";
+  $("rdv_adresse").value="";
+  $("rdv_statut").value="À rappeler";
+  $("rdv_datetime").value="";
+  $("rdv_important").value="yes";
+  $("rdv_code").value="";
+  $("rdv_comment").value="";
+}
+
+function saveRDV(){
+  if(!user) return toast("Connectez-vous.");
+
+  const id = $("rdv_id").value || ("rdv_"+Date.now()+"_"+Math.floor(Math.random()*9999));
+
+  const item = {
+    id,
+    agent: norm($("rdv_agent").value) || user.role,
+    nom: norm($("rdv_nom").value),
+    prenom: norm($("rdv_prenom").value),
+    tel: norm($("rdv_tel").value),
+    mobile: norm($("rdv_mobile").value),
+    adresse: norm($("rdv_adresse").value),
+    statut: $("rdv_statut").value,
+    datetime: $("rdv_datetime").value || "",
+    important: $("rdv_important").value==="yes",
+    code: norm($("rdv_code").value),
+    comment: norm($("rdv_comment").value),
+    updatedBy: user.name,
+    updatedAt: nowIso(),
+    createdAt: null
+  };
+
+  if(!item.agent || (!item.nom && !item.prenom) || (!item.tel && !item.mobile)){
+    return toast("RDV: Agent + Nom/Prénom + (Téléphone ou Mobile) requis.");
+  }
+
+  const existing = rdvs.find(r=>r.id===id);
+  item.createdAt = existing ? (existing.createdAt || existing.updatedAt || nowIso()) : nowIso();
+
+  rdvs = rdvs.filter(r=>r.id!==id);
+  rdvs.unshift(item);
+  save(K_RDV, rdvs);
+
+  // sonnerie auto si À rappeler + important
+  if(item.statut==="À rappeler" && item.important) beep();
+
+  clearRDVForm();
+  refreshAgentFilter();
+  renderRDV();
+  recalcStats();
+  updatePills();
+  toast(existing ? "RDV modifié." : "RDV ajouté.");
+}
+
+function refreshAgentFilter(){
+  const cur = $("filter_agent").value;
+  const set = {};
+  for(const r of rdvs){
+    const a = norm(r.agent);
+    if(a) set[a]=true;
+  }
+  const list = Object.keys(set).sort();
+  $("filter_agent").innerHTML = `<option value="">Tous</option>` + list.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("");
+  $("filter_agent").value = cur || "";
+}
+
+function renderRDV(){
+  const st = $("filter_status").value;
+  const ag = $("filter_agent").value;
+  const day = $("filter_day").value;
+  const q = norm($("filter_q").value).toLowerCase();
+
+  let list = rdvs.slice().sort((a,b)=>{
+    const aImp = (a.statut==="À rappeler" && a.important) ? 1 : 0;
+    const bImp = (b.statut==="À rappeler" && b.important) ? 1 : 0;
+    if(aImp!==bImp) return bImp-aImp;
+    return (b.updatedAt||"").localeCompare(a.updatedAt||"");
+  });
+
+  list = list.filter(r=>{
+    if(st && r.statut!==st) return false;
+    if(ag && r.agent!==ag) return false;
+    if(day){
+      const dk = (r.datetime && r.datetime.slice(0,10)) || dayKey(r.updatedAt);
+      if(dk !== day) return false;
+    }
+    if(q){
+      const blob = [r.agent,r.nom,r.prenom,r.tel,r.mobile,r.code,r.comment,r.adresse,r.statut].join(" ").toLowerCase();
+      if(!blob.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if(!list.length){
+    $("rdvTbody").innerHTML = `<tr><td colspan="11" class="muted">Aucun RDV.</td></tr>`;
+    return;
+  }
+
+  $("rdvTbody").innerHTML = list.map(r=>{
+    const canDelete = !!(user && user.isAdmin);
+    const isRecall = r.statut==="À rappeler";
+    const typeTag = isRecall ? `<span class="tag recall">SUIVI</span>` : `<span class="tag rdv">RDV</span>`;
+    const statusTag = isRecall ? `<span class="tag recall">À rappeler</span>` : `<span class="tag rdv">${esc(r.statut)}</span>`;
+    const full = (r.nom+" "+r.prenom).trim();
+    const last = `${esc(r.updatedBy||"")} • ${esc(fmtLocal(r.updatedAt||""))}`;
+
+    return `<tr>
+      <td>${typeTag}</td>
+      <td>${statusTag}${(isRecall && r.important) ? " " : ""}</td>
+      <td>${esc(r.datetime||"")}</td>
+      <td>${esc(r.agent||"")}</td>
+      <td>${esc(full)}</td>
+      <td>${esc(r.tel||"")}</td>
+      <td>${esc(r.mobile||"")}</td>
+      <td>${esc(r.code||"")}</td>
+      <td>${esc(r.comment||"")}</td>
+      <td>${last}</td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost small" onclick="editRDV('${r.id}')"></button>
+        ${isRecall ? `<button class="btn warn small" onclick="ringRDV('${r.id}')"></button>` : ``}
+        ${canDelete ? `<button class="btn danger small" onclick="deleteRDV('${r.id}')"></button>` : `<span class="muted">—</span>`}
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+window.editRDV = function(id){
+  const r = rdvs.find(x=>x.id===id);
+  if(!r) return toast("RDV introuvable.");
+
+  $("rdv_id").value = r.id;
+  $("rdv_agent").value = r.agent || (user?user.role:"");
+  $("rdv_nom").value = r.nom || "";
+  $("rdv_prenom").value = r.prenom || "";
+  $("rdv_tel").value = r.tel || "";
+  $("rdv_mobile").value = r.mobile || "";
+  $("rdv_adresse").value = r.adresse || "";
+  $("rdv_statut").value = r.statut || "À rappeler";
+  $("rdv_datetime").value = r.datetime || "";
+  $("rdv_important").value = r.important ? "yes" : "no";
+  $("rdv_code").value = r.code || "";
+  $("rdv_comment").value = r.comment || "";
+
+  window.scrollTo({top:0, behavior:"smooth"});
+  toast("Mode modification.");
+};
+
+window.deleteRDV = function(id){
+  if(!user || !user.isAdmin) return toast("Suppression RDV : Admin uniquement.");
+  if(!confirm("Supprimer ce RDV ?")) return;
+  rdvs = rdvs.filter(x=>x.id!==id);
+  save(K_RDV, rdvs);
+  refreshAgentFilter();
+  renderRDV();
+  recalcStats();
+  updatePills();
+  toast("RDV supprimé.");
+};
+
+window.ringRDV = function(id){
+  const r = rdvs.find(x=>x.id===id);
+  if(!r) return toast("RDV introuvable.");
+  beep();
+};
+
+function clearAllRDV(){
+  if(!user || !user.isAdmin) return toast("Action Admin uniquement.");
+  if(!confirm("Vider tous les RDV ?")) return;
+  rdvs=[];
+  save(K_RDV, rdvs);
+  refreshAgentFilter();
+  renderRDV();
+  recalcStats();
+  updatePills();
+  toast("RDV vidés.");
+}
+
+/* =========================
+   BASE (manuel + import + dédup)
+========================= */
+$("btnAddBaseOne").addEventListener("click", addBaseOne);
+$("btnClearBaseOne").addEventListener("click", clearBaseOne);
+$("btnDedupBase").addEventListener("click", dedupBase);
+$("btnWipeBase").addEventListener("click", wipeBase);
+$("baseSearch").addEventListener("input", renderBase);
+$("baseLimit").addEventListener("change", renderBase);
+$("btnImportBase").addEventListener("click", importBaseFile);
+
+function addBaseOne(){
+  const item = {
+    id: "base_"+Date.now()+"_"+Math.floor(Math.random()*9999),
+    nom: norm($("b_nom").value),
+    prenom: norm($("b_prenom").value),
+    adresse: norm($("b_adresse").value),
+    tel: norm($("b_tel").value),
+    mobile: norm($("b_mobile").value),
+    comment: norm($("b_comment").value),
+    createdAt: nowIso()
+  };
+  const k = phoneKey(item.tel,item.mobile);
+  if(!k) return toast("Base: Téléphone ou Mobile requis.");
+
+  const exists = base.some(b=>phoneKey(b.tel,b.mobile)===k);
+  if(exists) return toast("Doublon détecté (déjà dans base).");
+
+  base.unshift(item);
+  save(K_BASE, base);
+  clearBaseOne();
+  renderBase();
+  recalcStats();
+  updatePills();
+  toast("Ajouté à la base.");
+}
+
+function clearBaseOne(){
+  $("b_nom").value=""; $("b_prenom").value=""; $("b_adresse").value="";
+  $("b_tel").value=""; $("b_mobile").value=""; $("b_comment").value="";
+}
+
+function renderBase(){
+  const q = norm($("baseSearch").value).toLowerCase();
+  const limit = +$("baseLimit").value;
+  let list = base.slice();
+
+  if(q){
+    list = list.filter(b=>{
+      const blob = [b.nom,b.prenom,b.adresse,b.tel,b.mobile,b.comment].join(" ").toLowerCase();
+      return blob.includes(q);
+    });
+  }
+  list = list.slice(0, limit);
+
+  if(!list.length){
+    $("baseTbody").innerHTML = `<tr><td colspan="7" class="muted">Aucun contact.</td></tr>`;
+    return;
+  }
+
+  $("baseTbody").innerHTML = list.map(b=>{
+    const full = (b.nom+" "+b.prenom).trim();
+    return `<tr>
+      <td><span class="tag base">BASE</span></td>
+      <td>${esc(full)}</td>
+      <td>${esc(b.adresse||"")}</td>
+      <td>${esc(b.tel||"")}</td>
+      <td>${esc(b.mobile||"")}</td>
+      <td>${esc(b.comment||"")}</td>
+      <td><button class="btn danger small" onclick="deleteBase('${b.id}')"></button></td>
+    </tr>`;
+  }).join("");
+}
+
+window.deleteBase = function(id){
+  if(!confirm("Supprimer ce contact ?")) return;
+  base = base.filter(x=>x.id!==id);
+  save(K_BASE, base);
+  renderBase();
+  recalcStats();
+  updatePills();
+  toast("Supprimé.");
+};
+
+function dedupBase(){
+  const seen = {};
+  const out = [];
+  let removed = 0;
+  for(const b of base){
+    const k = phoneKey(b.tel,b.mobile);
+    if(!k) continue;
+    if(seen[k]){ removed++; continue; }
+    seen[k]=true;
+    out.push(b);
+  }
+  base = out;
+  save(K_BASE, base);
+  renderBase();
+  recalcStats();
+  updatePills();
+  toast(`Dédup OK: ${removed} supprimés.`);
+}
+
+function wipeBase(){
+  if(!confirm("Vider toute la base ?")) return;
+  base=[];
+  save(K_BASE, base);
+  renderBase();
+  recalcStats();
+  updatePills();
+  toast("Base vidée.");
+}
+
+async function importBaseFile(){
+  const f = $("baseFile").files && $("baseFile").files[0];
+  if(!f) return toast("Choisissez un fichier d’abord.");
+
+  const text = await readFile(f);
+  const lines = text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(!lines.length) return toast("Fichier vide.");
+
+  const sep = detectSep(lines[0]);
+
+  // header detection
+  let header = lines[0].split(sep).map(x=>norm(x).toLowerCase());
+  const looksHeader = header.some(h=>{
+    return ["nom","prenom","prénom","telephone","téléphone","tel","mobile","adresse","commentaire","comment"].includes(h)
+      || h.includes("tel") || h.includes("nom");
+  });
+  let start = looksHeader ? 1 : 0;
+
+  const pick = (keys)=>{
+    for(const k of keys){
+      let i = header.indexOf(k);
+      if(i>=0) return i;
+    }
+    for(const k of keys){
+      let i = header.findIndex(x=>x.includes(k));
+      if(i>=0) return i;
+    }
+    return -1;
+  };
+
+  const idx = {
+    nom: pick(["nom","lastname","last_name"]),
+    prenom: pick(["prenom","prénom","firstname","first_name"]),
+    adresse: pick(["adresse","address","addr"]),
+    tel: pick(["telephone","téléphone","tel","phone"]),
+    mobile: pick(["mobile","portable","cell","gsm"]),
+    comment: pick(["commentaire","comment","comments","note","notes","remark"])
+  };
+
+  const seen = {};
+  base.forEach(b=>{ const k=phoneKey(b.tel,b.mobile); if(k) seen[k]=true; });
+
+  let added=0, dup=0, bad=0;
+
+  for(let i=start;i<lines.length;i++){
+    const cols = lines[i].split(sep);
+    const get = (j)=> (j==null || j<0) ? "" : norm(cols[j]||"");
+
+    // fallback if no header: assume [nom, tel, mobile, comment]
+    let item = {
+      id: "base_"+Date.now()+"_"+Math.floor(Math.random()*9999),
+      nom: (idx.nom>=0 ? get(idx.nom) : get(0)),
+      prenom: (idx.prenom>=0 ? get(idx.prenom) : ""),
+      adresse: (idx.adresse>=0 ? get(idx.adresse) : ""),
+      tel: (idx.tel>=0 ? get(idx.tel) : get(1)),
+      mobile: (idx.mobile>=0 ? get(idx.mobile) : get(2)),
+      comment: (idx.comment>=0 ? get(idx.comment) : get(3)),
+      createdAt: nowIso()
+    };
+
+    const k = phoneKey(item.tel,item.mobile);
+    if(!k){ bad++; continue; }
+    if(seen[k]){ dup++; continue; }
+    seen[k]=true;
+    base.push(item);
+    added++;
+  }
+
+  save(K_BASE, base);
+  renderBase();
+  recalcStats();
+  updatePills();
+  $("baseMsg").textContent = `Import OK: +${added} • doublons ${dup} • ignorés ${bad} • total ${base.length}`;
+  toast("Import Base terminé.");
+}
+
+/* =========================
+   STATS
+========================= */
+$("manualCalls").addEventListener("input", ()=>{
+  manual.calls = Number($("manualCalls").value || 0);
+  save(K_MANUAL, manual);
+});
+
+function recalcStats(){
+  $("statRDV").textContent = rdvs.filter(r=>r.statut==="RDV").length;
+  $("statRecall").textContent = rdvs.filter(r=>r.statut==="À rappeler").length;
+  $("statBase").textContent = base.length;
+
+  // aggregates
+  const A={}, D={}, W={}, M={};
+  for(const r of rdvs){
+    const agent = norm(r.agent)||"—";
+    const when = r.updatedAt || r.createdAt || nowIso();
+    A[agent] = (A[agent]||0)+1;
+
+    const dk = dayKey(when);
+    const wk = weekKey(when);
+    const mk = monthKey(when);
+
+    if(dk) D[dk]=(D[dk]||0)+1;
+    if(wk) W[wk]=(W[wk]||0)+1;
+    if(mk) M[mk]=(M[mk]||0)+1;
+  }
+
+  renderAgg("byAgent", A, false);
+  renderAgg("byDay", D, true);
+  renderAgg("byWeek", W, true);
+  renderAgg("byMonth", M, true);
+
+  updatePills();
+}
+
+function renderAgg(id, obj, sortByKeyDesc){
+  const keys = Object.keys(obj);
+  if(!keys.length){ $(id).innerHTML = `<div class="muted">Aucune donnée.</div>`; return; }
+  keys.sort((a,b)=>{
+    if(sortByKeyDesc) return b.localeCompare(a);
+    return (obj[b]-obj[a]) || a.localeCompare(b);
+  });
+  $(id).innerHTML = keys.slice(0,30).map(k=>{
+    return `<div><span>${esc(k)}</span><b>${obj[k]}</b></div>`;
+  }).join("");
+}
+
+function exportStats(){
+  const rows = [];
+  rows.push({type:"TOTAL", key:"RDV_calcul", value: rdvs.filter(r=>r.statut==="RDV").length});
+  rows.push({type:"TOTAL", key:"A_rappeler_calcul", value: rdvs.filter(r=>r.statut==="À rappeler").length});
+  rows.push({type:"TOTAL", key:"Base_contacts", value: base.length});
+  rows.push({type:"TOTAL", key:"Appels_manuel", value: Number($("manualCalls").value||0)});
+
+  dlText("stats_reporting.csv", toCsv(rows, ["type","key","value"]));
+  toast("Export Stats OK.");
+}
+
+/* =========================
+   INIT
+========================= */
+applySession();
+renderRDV();
+renderBase();
+recalcStats();
+updatePills();
+</script>
+
+</body>
+</html>
