@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b57d0">
-<title>CRM — RDV • Base à appeler • Stats • Export Excel</title>
+<title>CRM â€” RDV â€¢ Base Ã  appeler â€¢ Stats â€¢ Export Excel</title>
 
 <style>
 :root{
@@ -121,16 +121,16 @@ tr:hover td{background:#fbfdff}
     <div class="brand">
       <div class="logo">MT</div>
       <div class="title">
-        <b>CRM — RDV & Base à appeler</b>
-        <span>Connexion • Import TXT/CSV • Dédup • Stats • Export Excel (CSV)</span>
+        <b>CRM â€” RDV & Base Ã  appeler</b>
+        <span>Connexion â€¢ Import TXT/CSV â€¢ DÃ©dup â€¢ Stats â€¢ Export Excel (CSV)</span>
       </div>
     </div>
 
     <div class="actions">
-      <span id="pillUser" class="pill">Non connecté</span>
-      <span id="pillCounts" class="pill">RDV: 0 • Base: 0</span>
+      <span id="pillUser" class="pill">Non connectÃ©</span>
+      <span id="pillCounts" class="pill">RDV: 0 â€¢ Base: 0</span>
       <button id="btnLoginTop" class="btn ghost small"> Connexion</button>
-      <button id="btnLogoutTop" class="btn danger small hidden"> Déconnexion</button>
+      <button id="btnLogoutTop" class="btn danger small hidden"> DÃ©connexion</button>
     </div>
   </div>
 </header>
@@ -146,7 +146,7 @@ tr:hover td{background:#fbfdff}
 
     <div class="two" style="margin-top:10px">
       <div>
-        <label>Rôle</label>
+        <label>RÃ´le</label>
         <select id="role" class="input">
           <option>TA1</option>
           <option>TA2</option>
@@ -156,17 +156,17 @@ tr:hover td{background:#fbfdff}
           <option>Superviseur</option>
           <option>Client</option>
           <option value="Admin">Admin</option>
-          <option value="Custom">Nom libre…</option>
+          <option value="Custom">Nom libreâ€¦</option>
         </select>
       </div>
       <div>
-        <label>Nom affiché</label>
+        <label>Nom affichÃ©</label>
         <input id="displayName" class="input" placeholder="Ex: Naomi / Agent 1 ..." autocomplete="off">
       </div>
     </div>
 
     <div id="customRoleBox" class="hidden">
-      <label>Nom du rôle (libre)</label>
+      <label>Nom du rÃ´le (libre)</label>
       <input id="customRole" class="input" placeholder="Ex: Coach / Quality ..." autocomplete="off">
     </div>
 
@@ -177,7 +177,7 @@ tr:hover td{background:#fbfdff}
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
       <button id="btnLogin" class="btn primary" style="flex:1">Connexion</button>
-      <button id="btnLogout" class="btn danger hidden" style="flex:1">Déconnexion</button>
+      <button id="btnLogout" class="btn danger hidden" style="flex:1">DÃ©connexion</button>
     </div>
 
     <div id="loginMsg" class="hint" style="margin-top:10px"></div>
@@ -190,8 +190,8 @@ tr:hover td{background:#fbfdff}
     <section class="card">
       <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
         <div>
-          <b style="font-weight:950"> Aperçu statistiques</b>
-          <div class="hint">Jour / Semaine / Mois / Agent (basé sur dernières modifications RDV).</div>
+          <b style="font-weight:950"> AperÃ§u statistiques</b>
+          <div class="hint">Jour / Semaine / Mois / Agent (basÃ© sur derniÃ¨res modifications RDV).</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn ghost small" id="btnExportStats"> Export Stats (CSV)</button>
@@ -205,7 +205,7 @@ tr:hover td{background:#fbfdff}
           <div id="statRDV" class="big">0</div>
         </div>
         <div class="statBox">
-          <div class="muted">À rappeler (calcul)</div>
+          <div class="muted">Ã€ rappeler (calcul)</div>
           <div id="statRecall" class="big">0</div>
         </div>
         <div class="statBox">
@@ -259,7 +259,7 @@ tr:hover td{background:#fbfdff}
       <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
         <div>
           <b style="font-weight:950"> RDV & Suivi</b>
-          <div class="hint">Modifier : tous • Supprimer RDV : <b>Admin seul</b> • Trace dernière modification.</div>
+          <div class="hint">Modifier : tous â€¢ Supprimer RDV : <b>Admin seul</b> â€¢ Trace derniÃ¨re modification.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn warn small" id="btnRingTest"> Test sonnerie</button>
@@ -279,15 +279,15 @@ tr:hover td{background:#fbfdff}
           <input id="rdv_nom" class="input" placeholder="Nom">
         </div>
         <div>
-          <label>Prénom</label>
-          <input id="rdv_prenom" class="input" placeholder="Prénom">
+          <label>PrÃ©nom</label>
+          <input id="rdv_prenom" class="input" placeholder="PrÃ©nom">
         </div>
       </div>
 
       <div class="three">
         <div>
-          <label>Téléphone</label>
-          <input id="rdv_tel" class="input" inputmode="tel" placeholder="Téléphone">
+          <label>TÃ©lÃ©phone</label>
+          <input id="rdv_tel" class="input" inputmode="tel" placeholder="TÃ©lÃ©phone">
         </div>
         <div>
           <label>Mobile</label>
@@ -303,11 +303,11 @@ tr:hover td{background:#fbfdff}
         <div>
           <label>Statut</label>
           <select id="rdv_statut" class="input">
-            <option>À rappeler</option>
+            <option>Ã€ rappeler</option>
             <option>RDV</option>
             <option>Refus</option>
             <option>Injoignable</option>
-            <option>Traité</option>
+            <option>TraitÃ©</option>
           </select>
         </div>
         <div>
@@ -325,8 +325,8 @@ tr:hover td{background:#fbfdff}
 
       <div class="two">
         <div>
-          <label>Code donné</label>
-          <input id="rdv_code" class="input" placeholder="Code / Offre / Référence">
+          <label>Code donnÃ©</label>
+          <input id="rdv_code" class="input" placeholder="Code / Offre / RÃ©fÃ©rence">
         </div>
         <div>
           <label>Commentaire</label>
@@ -346,11 +346,11 @@ tr:hover td{background:#fbfdff}
           <label>Filtre statut</label>
           <select id="filter_status" class="input">
             <option value="">Tous</option>
-            <option>À rappeler</option>
+            <option>Ã€ rappeler</option>
             <option>RDV</option>
             <option>Refus</option>
             <option>Injoignable</option>
-            <option>Traité</option>
+            <option>TraitÃ©</option>
           </select>
         </div>
         <div>
@@ -376,11 +376,11 @@ tr:hover td{background:#fbfdff}
               <th>Date</th>
               <th>Agent</th>
               <th>Nom</th>
-              <th>Téléphone</th>
+              <th>TÃ©lÃ©phone</th>
               <th>Mobile</th>
               <th>Code</th>
               <th>Commentaire</th>
-              <th>Dernière modif</th>
+              <th>DerniÃ¨re modif</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -395,11 +395,11 @@ tr:hover td{background:#fbfdff}
     <section class="card">
       <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">
         <div>
-          <b style="font-weight:950"> Base à appeler</b>
-          <div class="hint">Import TXT/CSV/TSV + dédoublonnage téléphone/mobile.</div>
+          <b style="font-weight:950"> Base Ã  appeler</b>
+          <div class="hint">Import TXT/CSV/TSV + dÃ©doublonnage tÃ©lÃ©phone/mobile.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn warn small" id="btnDedupBase"> Dédupliquer</button>
+          <button class="btn warn small" id="btnDedupBase"> DÃ©dupliquer</button>
           <button class="btn danger small" id="btnWipeBase"> Vider Base</button>
         </div>
       </div>
@@ -422,11 +422,11 @@ tr:hover td{background:#fbfdff}
 
       <div class="three" style="margin-top:10px">
         <div><label>Nom</label><input id="b_nom" class="input"></div>
-        <div><label>Prénom</label><input id="b_prenom" class="input"></div>
+        <div><label>PrÃ©nom</label><input id="b_prenom" class="input"></div>
         <div><label>Adresse</label><input id="b_adresse" class="input"></div>
       </div>
       <div class="three">
-        <div><label>Téléphone</label><input id="b_tel" class="input" inputmode="tel"></div>
+        <div><label>TÃ©lÃ©phone</label><input id="b_tel" class="input" inputmode="tel"></div>
         <div><label>Mobile</label><input id="b_mobile" class="input" inputmode="tel"></div>
         <div><label>Commentaire</label><input id="b_comment" class="input"></div>
       </div>
@@ -461,7 +461,7 @@ tr:hover td{background:#fbfdff}
               <th>Type</th>
               <th>Nom</th>
               <th>Adresse</th>
-              <th>Téléphone</th>
+              <th>TÃ©lÃ©phone</th>
               <th>Mobile</th>
               <th>Commentaire</th>
               <th>Action</th>
@@ -634,10 +634,10 @@ $("btnLogin").addEventListener("click", ()=>{
   const customRole = norm($("customRole").value);
   const pass = $("adminPass").value || "";
 
-  let finalRole = (role==="Custom") ? (customRole || "Rôle") : role;
+  let finalRole = (role==="Custom") ? (customRole || "RÃ´le") : role;
 
   if(name.length < 2){
-    $("loginMsg").textContent = "Nom requis (min 2 caractères).";
+    $("loginMsg").textContent = "Nom requis (min 2 caractÃ¨res).";
     return;
   }
   if(finalRole==="Admin"){
@@ -653,14 +653,14 @@ $("btnLogin").addEventListener("click", ()=>{
   $("adminPass").value="";
   $("loginMsg").textContent="";
   applySession();
-  toast("Connecté.");
+  toast("ConnectÃ©.");
 });
 
 function logout(){
   user=null;
   localStorage.removeItem(K_USER);
   applySession();
-  toast("Déconnecté.");
+  toast("DÃ©connectÃ©.");
 }
 
 function applySession(){
@@ -675,7 +675,7 @@ function applySession(){
   $("btnLogout").classList.toggle("hidden", !ok);
   $("btnLogin").classList.toggle("hidden", ok);
 
-  $("pillUser").textContent = ok ? `${user.role} • ${user.name}` : "Non connecté";
+  $("pillUser").textContent = ok ? `${user.role} â€¢ ${user.name}` : "Non connectÃ©";
 
   if(ok){
     $("rdv_agent").value = user.role;
@@ -692,7 +692,7 @@ function applySession(){
    PILL COUNTS
 ========================= */
 function updatePills(){
-  $("pillCounts").textContent = `RDV: ${rdvs.length} • Base: ${base.length}`;
+  $("pillCounts").textContent = `RDV: ${rdvs.length} â€¢ Base: ${base.length}`;
 }
 
 /* =========================
@@ -734,7 +734,7 @@ function clearRDVForm(){
   $("rdv_tel").value="";
   $("rdv_mobile").value="";
   $("rdv_adresse").value="";
-  $("rdv_statut").value="À rappeler";
+  $("rdv_statut").value="Ã€ rappeler";
   $("rdv_datetime").value="";
   $("rdv_important").value="yes";
   $("rdv_code").value="";
@@ -765,7 +765,7 @@ function saveRDV(){
   };
 
   if(!item.agent || (!item.nom && !item.prenom) || (!item.tel && !item.mobile)){
-    return toast("RDV: Agent + Nom/Prénom + (Téléphone ou Mobile) requis.");
+    return toast("RDV: Agent + Nom/PrÃ©nom + (TÃ©lÃ©phone ou Mobile) requis.");
   }
 
   const existing = rdvs.find(r=>r.id===id);
@@ -775,15 +775,15 @@ function saveRDV(){
   rdvs.unshift(item);
   save(K_RDV, rdvs);
 
-  // sonnerie auto si À rappeler + important
-  if(item.statut==="À rappeler" && item.important) beep();
+  // sonnerie auto si Ã€ rappeler + important
+  if(item.statut==="Ã€ rappeler" && item.important) beep();
 
   clearRDVForm();
   refreshAgentFilter();
   renderRDV();
   recalcStats();
   updatePills();
-  toast(existing ? "RDV modifié." : "RDV ajouté.");
+  toast(existing ? "RDV modifiÃ©." : "RDV ajoutÃ©.");
 }
 
 function refreshAgentFilter(){
@@ -805,8 +805,8 @@ function renderRDV(){
   const q = norm($("filter_q").value).toLowerCase();
 
   let list = rdvs.slice().sort((a,b)=>{
-    const aImp = (a.statut==="À rappeler" && a.important) ? 1 : 0;
-    const bImp = (b.statut==="À rappeler" && b.important) ? 1 : 0;
+    const aImp = (a.statut==="Ã€ rappeler" && a.important) ? 1 : 0;
+    const bImp = (b.statut==="Ã€ rappeler" && b.important) ? 1 : 0;
     if(aImp!==bImp) return bImp-aImp;
     return (b.updatedAt||"").localeCompare(a.updatedAt||"");
   });
@@ -832,11 +832,11 @@ function renderRDV(){
 
   $("rdvTbody").innerHTML = list.map(r=>{
     const canDelete = !!(user && user.isAdmin);
-    const isRecall = r.statut==="À rappeler";
+    const isRecall = r.statut==="Ã€ rappeler";
     const typeTag = isRecall ? `<span class="tag recall">SUIVI</span>` : `<span class="tag rdv">RDV</span>`;
-    const statusTag = isRecall ? `<span class="tag recall">À rappeler</span>` : `<span class="tag rdv">${esc(r.statut)}</span>`;
+    const statusTag = isRecall ? `<span class="tag recall">Ã€ rappeler</span>` : `<span class="tag rdv">${esc(r.statut)}</span>`;
     const full = (r.nom+" "+r.prenom).trim();
-    const last = `${esc(r.updatedBy||"")} • ${esc(fmtLocal(r.updatedAt||""))}`;
+    const last = `${esc(r.updatedBy||"")} â€¢ ${esc(fmtLocal(r.updatedAt||""))}`;
 
     return `<tr>
       <td>${typeTag}</td>
@@ -852,7 +852,7 @@ function renderRDV(){
       <td style="white-space:nowrap">
         <button class="btn ghost small" onclick="editRDV('${r.id}')"></button>
         ${isRecall ? `<button class="btn warn small" onclick="ringRDV('${r.id}')"></button>` : ``}
-        ${canDelete ? `<button class="btn danger small" onclick="deleteRDV('${r.id}')"></button>` : `<span class="muted">—</span>`}
+        ${canDelete ? `<button class="btn danger small" onclick="deleteRDV('${r.id}')"></button>` : `<span class="muted">â€”</span>`}
       </td>
     </tr>`;
   }).join("");
@@ -869,7 +869,7 @@ window.editRDV = function(id){
   $("rdv_tel").value = r.tel || "";
   $("rdv_mobile").value = r.mobile || "";
   $("rdv_adresse").value = r.adresse || "";
-  $("rdv_statut").value = r.statut || "À rappeler";
+  $("rdv_statut").value = r.statut || "Ã€ rappeler";
   $("rdv_datetime").value = r.datetime || "";
   $("rdv_important").value = r.important ? "yes" : "no";
   $("rdv_code").value = r.code || "";
@@ -888,7 +888,7 @@ window.deleteRDV = function(id){
   renderRDV();
   recalcStats();
   updatePills();
-  toast("RDV supprimé.");
+  toast("RDV supprimÃ©.");
 };
 
 window.ringRDV = function(id){
@@ -906,11 +906,11 @@ function clearAllRDV(){
   renderRDV();
   recalcStats();
   updatePills();
-  toast("RDV vidés.");
+  toast("RDV vidÃ©s.");
 }
 
 /* =========================
-   BASE (manuel + import + dédup)
+   BASE (manuel + import + dÃ©dup)
 ========================= */
 $("btnAddBaseOne").addEventListener("click", addBaseOne);
 $("btnClearBaseOne").addEventListener("click", clearBaseOne);
@@ -932,10 +932,10 @@ function addBaseOne(){
     createdAt: nowIso()
   };
   const k = phoneKey(item.tel,item.mobile);
-  if(!k) return toast("Base: Téléphone ou Mobile requis.");
+  if(!k) return toast("Base: TÃ©lÃ©phone ou Mobile requis.");
 
   const exists = base.some(b=>phoneKey(b.tel,b.mobile)===k);
-  if(exists) return toast("Doublon détecté (déjà dans base).");
+  if(exists) return toast("Doublon dÃ©tectÃ© (dÃ©jÃ  dans base).");
 
   base.unshift(item);
   save(K_BASE, base);
@@ -943,7 +943,7 @@ function addBaseOne(){
   renderBase();
   recalcStats();
   updatePills();
-  toast("Ajouté à la base.");
+  toast("AjoutÃ© Ã  la base.");
 }
 
 function clearBaseOne(){
@@ -990,7 +990,7 @@ window.deleteBase = function(id){
   renderBase();
   recalcStats();
   updatePills();
-  toast("Supprimé.");
+  toast("SupprimÃ©.");
 };
 
 function dedupBase(){
@@ -1009,7 +1009,7 @@ function dedupBase(){
   renderBase();
   recalcStats();
   updatePills();
-  toast(`Dédup OK: ${removed} supprimés.`);
+  toast(`DÃ©dup OK: ${removed} supprimÃ©s.`);
 }
 
 function wipeBase(){
@@ -1019,12 +1019,12 @@ function wipeBase(){
   renderBase();
   recalcStats();
   updatePills();
-  toast("Base vidée.");
+  toast("Base vidÃ©e.");
 }
 
 async function importBaseFile(){
   const f = $("baseFile").files && $("baseFile").files[0];
-  if(!f) return toast("Choisissez un fichier d’abord.");
+  if(!f) return toast("Choisissez un fichier dâ€™abord.");
 
   const text = await readFile(f);
   const lines = text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -1035,7 +1035,7 @@ async function importBaseFile(){
   // header detection
   let header = lines[0].split(sep).map(x=>norm(x).toLowerCase());
   const looksHeader = header.some(h=>{
-    return ["nom","prenom","prénom","telephone","téléphone","tel","mobile","adresse","commentaire","comment"].includes(h)
+    return ["nom","prenom","prÃ©nom","telephone","tÃ©lÃ©phone","tel","mobile","adresse","commentaire","comment"].includes(h)
       || h.includes("tel") || h.includes("nom");
   });
   let start = looksHeader ? 1 : 0;
@@ -1054,9 +1054,9 @@ async function importBaseFile(){
 
   const idx = {
     nom: pick(["nom","lastname","last_name"]),
-    prenom: pick(["prenom","prénom","firstname","first_name"]),
+    prenom: pick(["prenom","prÃ©nom","firstname","first_name"]),
     adresse: pick(["adresse","address","addr"]),
-    tel: pick(["telephone","téléphone","tel","phone"]),
+    tel: pick(["telephone","tÃ©lÃ©phone","tel","phone"]),
     mobile: pick(["mobile","portable","cell","gsm"]),
     comment: pick(["commentaire","comment","comments","note","notes","remark"])
   };
@@ -1094,8 +1094,8 @@ async function importBaseFile(){
   renderBase();
   recalcStats();
   updatePills();
-  $("baseMsg").textContent = `Import OK: +${added} • doublons ${dup} • ignorés ${bad} • total ${base.length}`;
-  toast("Import Base terminé.");
+  $("baseMsg").textContent = `Import OK: +${added} â€¢ doublons ${dup} â€¢ ignorÃ©s ${bad} â€¢ total ${base.length}`;
+  toast("Import Base terminÃ©.");
 }
 
 /* =========================
@@ -1108,13 +1108,13 @@ $("manualCalls").addEventListener("input", ()=>{
 
 function recalcStats(){
   $("statRDV").textContent = rdvs.filter(r=>r.statut==="RDV").length;
-  $("statRecall").textContent = rdvs.filter(r=>r.statut==="À rappeler").length;
+  $("statRecall").textContent = rdvs.filter(r=>r.statut==="Ã€ rappeler").length;
   $("statBase").textContent = base.length;
 
   // aggregates
   const A={}, D={}, W={}, M={};
   for(const r of rdvs){
-    const agent = norm(r.agent)||"—";
+    const agent = norm(r.agent)||"â€”";
     const when = r.updatedAt || r.createdAt || nowIso();
     A[agent] = (A[agent]||0)+1;
 
@@ -1137,7 +1137,7 @@ function recalcStats(){
 
 function renderAgg(id, obj, sortByKeyDesc){
   const keys = Object.keys(obj);
-  if(!keys.length){ $(id).innerHTML = `<div class="muted">Aucune donnée.</div>`; return; }
+  if(!keys.length){ $(id).innerHTML = `<div class="muted">Aucune donnÃ©e.</div>`; return; }
   keys.sort((a,b)=>{
     if(sortByKeyDesc) return b.localeCompare(a);
     return (obj[b]-obj[a]) || a.localeCompare(b);
@@ -1150,7 +1150,7 @@ function renderAgg(id, obj, sortByKeyDesc){
 function exportStats(){
   const rows = [];
   rows.push({type:"TOTAL", key:"RDV_calcul", value: rdvs.filter(r=>r.statut==="RDV").length});
-  rows.push({type:"TOTAL", key:"A_rappeler_calcul", value: rdvs.filter(r=>r.statut==="À rappeler").length});
+  rows.push({type:"TOTAL", key:"A_rappeler_calcul", value: rdvs.filter(r=>r.statut==="Ã€ rappeler").length});
   rows.push({type:"TOTAL", key:"Base_contacts", value: base.length});
   rows.push({type:"TOTAL", key:"Appels_manuel", value: Number($("manualCalls").value||0)});
 
@@ -1169,4 +1169,5 @@ updatePills();
 </script>
 
 </body>
+
 </html>
